@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TerraPulse - Personal Biosphere & Carbon Ledger</title>
+  <meta name="description" content="An interactive carbon footprint tracker featuring a live, responsive biosphere simulation and financial-grade ledger budgeting.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header>
+      <div class="brand-section">
+        <span class="logo-icon">🌍</span>
+        <div>
+          <h1>TERRAPULSE</h1>
+          <p style="font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.5px;">PERSONAL ECO-SYS SIMULATOR</p>
+        </div>
+      </div>
+      
+      <div class="header-status-panel">
+        <div class="status-metric">
+          <span class="metric-label">Daily Net Carbon</span>
+          <span class="metric-value mono" id="header-carbon-val">0.0 kg</span>
+        </div>
+        <div class="status-metric">
+          <span class="metric-label">Biosphere Health</span>
+          <span class="metric-value" id="header-health-val">100%</span>
+        </div>
+        <div class="status-metric" style="align-items: center; justify-content: center;">
+          <span class="metric-label">Status</span>
+          <div style="height: 24px; display: flex; align-items: center;">
+            <span class="indicator-dot dot-green" id="header-status-dot"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <div class="dashboard-grid">
+      
+      <!-- Left Panel: Biosphere Sim & Projections -->
+      <div class="biosphere-panel glass-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="panel-title" style="display: flex; align-items: center; gap: 8px;">
+            <span>Personal Biosphere</span>
+          </span>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">DRAG OR SPIN TO ROTATE</span>
+        </div>
+        
+        <!-- Interactive Canvas Viewport -->
+        <div class="biosphere-viewport">
+          <canvas id="biosphere-canvas"></canvas>
+          
+          <!-- Badges Overlay -->
+          <div class="canvas-overlay-top">
+            <div class="health-badge">
+              <span>❤️ Health:</span>
+              <span id="overlay-health-pct">100%</span>
+            </div>
+            <div class="points-badge">
+              <span>💎 Credits:</span>
+              <span id="overlay-points-val">150</span>
+            </div>
+          </div>
+          
+          <!-- Rotation Controls Overlay -->
+          <div class="canvas-overlay-bottom">
+            <button class="btn-circle" id="btn-rot-left" title="Rotate Left">◀</button>
+            <button class="btn-circle" id="btn-rot-right" title="Rotate Right">▶</button>
+          </div>
+        </div>
+        
+        <!-- Dial Gauges -->
+        <div class="status-meters-grid">
+          <div class="meter-card">
+            <span class="meter-icon">🌫️</span>
+            <span class="meter-name">SMOG</span>
+            <div class="meter-bar-container">
+              <div class="meter-bar bg-emerald" id="meter-smog" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="meter-card">
+            <span class="meter-icon">🌡️</span>
+            <span class="meter-name">TEMP (+1.1°C)</span>
+            <div class="meter-bar-container">
+              <div class="meter-bar bg-emerald" id="meter-temp" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="meter-card">
+            <span class="meter-icon">🌲</span>
+            <span class="meter-name">FOREST</span>
+            <div class="meter-bar-container">
+              <div class="meter-bar bg-emerald" id="meter-biodiversity" style="width: 80%;"></div>
+            </div>
+          </div>
+          <div class="meter-card">
+            <span class="meter-icon">💧</span>
+            <span class="meter-name">WATER</span>
+            <div class="meter-bar-container">
+              <div class="meter-bar bg-emerald" id="meter-water" style="width: 75%;"></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 2050 Climate projection simulation -->
+        <div class="simulator-panel">
+          <div class="sim-header">
+            <span class="sim-title">⚠️ 2050 Planetary Projection Simulator</span>
+            <span class="sim-badge" id="sim-gt-value">38.0 Gt/yr</span>
+          </div>
+          
+          <div class="slider-container">
+            <div class="slider-label-row">
+              <span class="slider-scale-name">If percentage of world population lived like you:</span>
+              <span class="slider-scale-val" id="sim-scale-label-val">50%</span>
+            </div>
+            <input type="range" id="sim-global-scale" min="0" max="100" value="50" step="5">
+          </div>
+          
+          <div class="sim-results-grid">
+            <div class="sim-result-card">
+              <div class="sim-desc">Temp Rise</div>
+              <div class="sim-val" id="out-temp">+1.8°C</div>
+            </div>
+            <div class="sim-result-card">
+              <div class="sim-desc">Sea Level</div>
+              <div class="sim-val" id="out-sea">+0.30m</div>
+            </div>
+            <div class="sim-result-card">
+              <div class="sim-desc">Extreme Storms</div>
+              <div class="sim-val" id="out-weather">1.5x</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right Panel: Operations & Workspace Tab Panels -->
+      <div class="workspace-panel glass-panel">
+        <nav class="tabs-navigation">
+          <button class="tab-btn active" data-tab="ledger">
+            <span>📊 Ledger</span>
+          </button>
+          <button class="tab-btn" data-tab="quests">
+            <span>🌱 Quests</span>
+          </button>
+          <button class="tab-btn" data-tab="upgrades">
+            <span>🛠️ Upgrades</span>
+          </button>
+          <button class="tab-btn" data-tab="analytics">
+            <span>📈 Analytics</span>
+          </button>
+        </nav>
+        
+        <!-- Tab 1: Double Entry Carbon Ledger -->
+        <div class="tab-content active" id="ledger-tab">
+          <div class="ledger-header-row">
+            <span class="panel-title">Emissions Ledger & Offsets</span>
+            <button class="btn-primary" id="btn-open-form">
+              <span>+ Add custom log</span>
+            </button>
+          </div>
+          
+          <!-- Summary card metrics -->
+          <div class="ledger-summary-cards">
+            <div class="summary-card red-theme">
+              <span class="summary-label">Total Emissions</span>
+              <span class="summary-val text-red" id="sum-emissions">0.0 kg</span>
+            </div>
+            <div class="summary-card green-theme">
+              <span class="summary-label">Total Offsets</span>
+              <span class="summary-val text-green" id="sum-offsets">0.0 kg</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">Net Balance</span>
+              <span class="summary-val" id="sum-net">0.0 kg</span>
+            </div>
+          </div>
+          
+          <!-- Quick presets list -->
+          <div class="presets-section">
+            <span class="summary-label" style="margin-bottom: 4px;">Quick Action Logs (Single Tap)</span>
+            <div class="presets-grid">
+              <button class="preset-btn" data-category="transport" data-sub="car_petrol" data-quantity="10">
+                <span class="preset-icon">🚗</span>
+                <span class="preset-name">Car (10km)</span>
+                <span class="preset-cost">+1.8 kg</span>
+              </button>
+              <button class="preset-btn" data-category="transport" data-sub="train" data-quantity="15">
+                <span class="preset-icon">🚆</span>
+                <span class="preset-name">Train (15km)</span>
+                <span class="preset-cost">+0.6 kg</span>
+              </button>
+              <button class="preset-btn" data-category="food" data-sub="beef" data-quantity="0.25">
+                <span class="preset-icon">🥩</span>
+                <span class="preset-name">Beef (250g)</span>
+                <span class="preset-cost">+6.8 kg</span>
+              </button>
+              <button class="preset-btn" data-category="food" data-sub="veg_meal" data-quantity="1">
+                <span class="preset-icon">🥗</span>
+                <span class="preset-name">Veg Meal</span>
+                <span class="preset-cost">+1.5 kg</span>
+              </button>
+              <button class="preset-btn" data-category="energy" data-sub="electricity" data-quantity="5">
+                <span class="preset-icon">⚡</span>
+                <span class="preset-name">AC (5kWh)</span>
+                <span class="preset-cost">+2.3 kg</span>
+              </button>
+              <button class="preset-btn" data-category="consumption" data-sub="delivery_package" data-quantity="1">
+                <span class="preset-icon">📦</span>
+                <span class="preset-name">Deliv Order</span>
+                <span class="preset-cost">+2.5 kg</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Custom logging form modal drawer -->
+          <div class="form-panel" id="ledger-form-panel">
+            <span style="font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">LOG CUSTOM EMISSION</span>
+            <form id="ledger-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="log-category">Category</label>
+                  <select id="log-category">
+                    <option value="transport">🚗 Transportation</option>
+                    <option value="food">🍽️ Food & Diet</option>
+                    <option value="energy">⚡ Energy / Utilities</option>
+                    <option value="consumption">🛍️ Shopping / Consumption</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="log-subcategory">Sub-Type</label>
+                  <select id="log-subcategory">
+                    <option value="car_petrol">🚗 Petrol Car</option>
+                    <option value="car_diesel">🚙 Diesel Car</option>
+                    <option value="car_ev">⚡🚗 Electric Vehicle</option>
+                    <option value="bus">🚌 Public Bus</option>
+                    <option value="train">🚆 Train / Metro</option>
+                    <option value="flight_short">✈️ Short Flight (&lt;3hr)</option>
+                    <option value="flight_long">🛩️ Long Flight (&gt;3hr)</option>
+                    <option value="bicycle">🚲 Bicycle / Walking</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                  <label for="log-quantity">Amount / Usage</label>
+                  <div style="position: relative; display: flex; align-items: center;">
+                    <input type="number" id="log-quantity" placeholder="Quantity value" min="0.01" step="any" required style="width: 100%;">
+                    <span id="quantity-unit" style="position: absolute; right: 12px; font-size: 0.8rem; color: var(--text-muted);">km</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" id="btn-cancel-form">Cancel</button>
+                <button type="submit" class="btn-primary">Save Entry</button>
+              </div>
+            </form>
+          </div>
+          
+          <!-- Ledger History list -->
+          <div class="ledger-list-section">
+            <span class="list-header">LOGGED TRANSACTIONS HISTORY</span>
+            <div class="ledger-items" id="ledger-list-items">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tab 2: Quests -->
+        <div class="tab-content" id="quests-tab">
+          <span class="panel-title">Environmental Quests & Challenges</span>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
+            Commit to green actions. Completing active quests offsets carbon levels and earns point credits to buy biosphere upgrades.
+          </p>
+          <div class="quests-container" id="quests-list-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+        
+        <!-- Tab 3: Biosphere Upgrades -->
+        <div class="tab-content" id="upgrades-tab">
+          <div class="upgrades-info">
+            <span class="panel-title">Biosphere Upgrades Market</span>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">BUY UPGRADES TO VISUALLY POPULATE YOUR PLANET AND REDUCE CARBON</p>
+          </div>
+          <div class="upgrades-grid" id="upgrades-grid-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+        
+        <!-- Tab 4: Analytics -->
+        <div class="tab-content" id="analytics-tab">
+          <span class="panel-title">Lifestyle Carbon Insights</span>
+          <div class="analytics-grid">
+            
+            <!-- Donut relative carbon budget -->
+            <div class="chart-panel">
+              <span class="summary-label" style="display: block; margin-bottom: 12px; text-align: center;">Target Utilization (5.0 kg allowance)</span>
+              <div class="chart-donut-row">
+                <div class="donut-svg-wrapper">
+                  <svg width="120" height="120" viewBox="0 0 120 120">
+                    <!-- Base Track -->
+                    <circle cx="60" cy="60" r="45" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="none" />
+                    <!-- Dynamic Progress Stroke -->
+                    <circle id="donut-stroke-circle" cx="60" cy="60" r="45" stroke="var(--accent-green)" stroke-width="8" fill="none"
+                            stroke-dasharray="282.74" stroke-dashoffset="282.74" transform="rotate(-90 60 60)"
+                            style="transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s;" />
+                  </svg>
+                  <div class="donut-label-center">
+                    <span class="dlc-val" id="donut-pct-val">0.0</span>
+                    <span class="dlc-lbl">kg net</span>
+                  </div>
+                </div>
+                
+                <div class="donut-legend">
+                  <div class="legend-item">
+                    <span class="legend-color" style="background: var(--accent-green);"></span>
+                    <span>Daily Net CO2e</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(255, 255, 255, 0.1);"></span>
+                    <span>Paris Goal (5.0 kg)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Category bar charts -->
+            <div class="chart-panel">
+              <span class="summary-label" style="display: block; margin-bottom: 16px;">Source Breakdown By Category</span>
+              <div class="chart-viewport">
+                <div class="chart-bar-col">
+                  <div class="chart-bar-fill" id="bar-transport-fill" style="height: 0%;" data-val="0kg"></div>
+                  <span class="chart-bar-label">🚗 Transp</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar-fill" id="bar-food-fill" style="height: 0%;" data-val="0kg"></div>
+                  <span class="chart-bar-label">🍽️ Food</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar-fill" id="bar-energy-fill" style="height: 0%;" data-val="0kg"></div>
+                  <span class="chart-bar-label">⚡ Energy</span>
+                </div>
+                <div class="chart-bar-col">
+                  <div class="chart-bar-fill" id="bar-consumption-fill" style="height: 0%;" data-val="0kg"></div>
+                  <span class="chart-bar-label">🛍️ Consumption</span>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>TerraPulse Carbon Footprint Platform. Powered by Advanced Agentic Coding. Target: 1.5°C Global Limit.</p>
+      <p style="margin-top: 4px; opacity: 0.6;">All calculations are approximations based on greenhouse gas reporting guidelines.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
